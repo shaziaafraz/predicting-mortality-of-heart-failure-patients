@@ -42,8 +42,6 @@ The workflow of this project is as follows:
 
 
 
- Future Work  
-- Feature engineering  
-- Deployment as a web application  
+
 
 
