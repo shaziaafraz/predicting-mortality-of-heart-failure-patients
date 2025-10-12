@@ -48,37 +48,43 @@ def main():
     st.write("Enter the patient's clinical details:")
 
     # Inputs
-    age = st.number_input("Age", min_value=0, max_value=120, value=60)
-    anaemia = st.selectbox("Anaemia (0=No, 1=Yes)", [0, 1])
-    creatinine_phosphokinase = st.number_input("Creatinine Phosphokinase", min_value=0, value=100)
-    diabetes = st.selectbox("Diabetes (0=No, 1=Yes)", [0, 1])
-    ejection_fraction = st.number_input("Ejection Fraction (%)", min_value=0, max_value=100, value=50)
-    high_blood_pressure = st.selectbox("High Blood Pressure (0=No, 1=Yes)", [0, 1])
-    platelets = st.number_input("Platelets (kiloplatelets/mL)", min_value=0.0, value=250000.0)
-    serum_creatinine = st.number_input("Serum Creatinine (mg/dL)", min_value=0.0, value=1.0)
-    serum_sodium = st.number_input("Serum Sodium (mEq/L)", min_value=0, value=140)
-    sex = st.selectbox("Sex (0=Female, 1=Male)", [0, 1])
-    smoking = st.selectbox("Smoking (0=No, 1=Yes)", [0, 1])
-    time = st.number_input("Follow-up Time (days)", min_value=0, value=100)
+    age = st.number_input("Age", min_value=0, max_value=120, value=None)
+    anaemia = st.selectbox("Anaemia (0=No, 1=Yes)", ["Select", 0, 1], index=0)
+    creatinine_phosphokinase = st.number_input("Creatinine Phosphokinase", min_value=0, value=None)
+    diabetes = st.selectbox("Diabetes (0=No, 1=Yes)", ["Select", 0, 1], index=0)
+    ejection_fraction = st.number_input("Ejection Fraction (%)", min_value=0, max_value=100, value=None)
+    high_blood_pressure = st.selectbox("High Blood Pressure (0=No, 1=Yes)", ["Select", 0, 1], index=0)
+    platelets = st.number_input("Platelets (kiloplatelets/mL)", min_value=0.0, value=None)
+    serum_creatinine = st.number_input("Serum Creatinine (mg/dL)", min_value=0.0, value=None)
+    serum_sodium = st.number_input("Serum Sodium (mEq/L)", min_value=0, value=None)
+    sex = st.selectbox("Sex (0=Female, 1=Male)", ["Select", 0, 1], index=0)
+    smoking = st.selectbox("Smoking (0=No, 1=Yes)", ["Select", 0, 1], index=0)
+    time = st.number_input("Follow-up Time (days)", min_value=0, value=None)
 
-    # Collect inputs
-    input_data = np.array([[age, anaemia, creatinine_phosphokinase, diabetes, ejection_fraction,
-                            high_blood_pressure, platelets, serum_creatinine, serum_sodium, sex, smoking, time]])
-
-    # Scale
-    input_scaled = scaler.transform(input_data)
-
-    # Predict
-    prediction_prob = model.predict(input_scaled)[0][0]
-    prediction = 1 if prediction_prob > 0.5 else 0
-
-    st.header("Prediction")
-    if prediction == 1:
-        st.error(f"High risk of mortality. Probability: {prediction_prob:.2f}")
+    # Check if all inputs are provided
+    if (age is None or anaemia == "Select" or creatinine_phosphokinase is None or diabetes == "Select" or
+        ejection_fraction is None or high_blood_pressure == "Select" or platelets is None or
+        serum_creatinine is None or serum_sodium is None or sex == "Select" or smoking == "Select" or time is None):
+        st.warning("Please fill in all the fields to get a prediction.")
     else:
-        st.success(f"Low risk of mortality. Probability: {prediction_prob:.2f}")
+        # Collect inputs
+        input_data = np.array([[age, anaemia, creatinine_phosphokinase, diabetes, ejection_fraction,
+                                high_blood_pressure, platelets, serum_creatinine, serum_sodium, sex, smoking, time]])
 
-    st.write(f"Predicted Probability of Death: {prediction_prob:.2f}")
+        # Scale
+        input_scaled = scaler.transform(input_data)
+
+        # Predict
+        prediction_prob = model.predict(input_scaled)[0][0]
+        prediction = 1 if prediction_prob > 0.5 else 0
+
+        st.header("Prediction")
+        if prediction == 1:
+            st.error(f"High risk of mortality. Probability: {prediction_prob:.2f}")
+        else:
+            st.success(f"Low risk of mortality. Probability: {prediction_prob:.2f}")
+
+        st.write(f"Predicted Probability of Death: {prediction_prob:.2f}")
 
     # Optional: Show some EDA
     st.header("Dataset Overview")
